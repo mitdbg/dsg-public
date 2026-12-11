@@ -328,5 +328,11 @@
     "image": "../images/people/beaver.png",
     "link": "https://www.csail.mit.edu/person/sushrut-borkar",
     "type": "student"
+  },
+  {
+    "name": "Renjie Liu",
+    "image": "../images/people/renjie.jpg",
+    "link": "https://liu-rj.github.io/",
+    "type": "student"
   }
 ]
