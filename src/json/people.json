@@ -340,5 +340,11 @@
     "image": "../images/people/paul.jpg",
     "link": "https://github.com/paulk924",
     "type": "student"
+  },
+  {
+  "name": "Akhilesh Balasingam",
+  "image": "../images/people/akhilesh.jpg",
+  "link": "https://akhileshvb.github.io/",
+  "type": "student"
   }
 ]
