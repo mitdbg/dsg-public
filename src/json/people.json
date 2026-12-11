@@ -334,5 +334,11 @@
     "image": "../images/people/renjie.jpg",
     "link": "https://liu-rj.github.io/",
     "type": "student"
+  },
+  {
+    "name": "Paul Kotys",
+    "image": "../images/people/paul.jpg",
+    "link": "https://github.com/paulk924",
+    "type": "student"
   }
 ]
