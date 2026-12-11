@@ -2,7 +2,7 @@
 title: "Practical DB-OS Co-design with Privileged Kernel Bypass"
 link: /privileged-kernel-bypass
 summary: "We revisits the longstanding challenge of coordinating database systems with general-purpose OS interfaces, such as POSIX, which often lack tailored support for data-intensive workloads. Existing approaches to this DB-OS co-design struggle with limited design space, security risks, and compatibility issues. To overcome these hurdles, we propose a new co-design approach leveraging virtualization to elevate the privilege level of DB processes. Our method enables database systems to fully exploit hardware capabilities via virtualization, while minimizing the need for extensive modifications to the host OS kernel, thereby maintaining compatibility. We demonstrate the effectiveness of our approach through two novel virtual memory mechanisms tailored for database workloads: (1) an efficient snapshotting mechanism that captures memory snapshots at millisecond intervals for in-memory databases and HTAP workloads, and (2) a virtual-memory-assisted buffer pool design without TLB-shootdown. We introduce libdbos, a lightweight guest kernel implementing these mechanisms. Our evaluations highlight significant improvements in latency and efficiency compared to existing snapshotting and buffer pool designs, underscoring the potential of the approach."
-status: current
+status: past
 image: ../../images/projects/privileged-kernel-bypass/privileged-kernel-bypass-1.png
 ---
 

@@ -1,0 +1,69 @@
+---
+title: "Chronos: Efficient Bolt-on Branching Across Data Stores for Stateful Agentic Applications"
+link: /chronos
+summary: "Modern stateful AI agents and speculative execution workflows—such as coding agents, reinforcement learning rollouts, and tree-search exploration—frequently branch, isolate, inspect, and merge state spanning multiple heterogeneous data stores (relational databases, vector stores, object storage, and filesystems). Existing branching solutions either rely on expensive physical cloning or lock applications into a single custom-built storage engine. We present Chronos, a lightweight bolt-on versioning layer that brings unified, durable Git-like branching across heterogeneous data stores without modifying their underlying engines. Powered by compact interval-based versioning and query rewriting, Chronos enables fast branching and keeps query performance independent of branch history depth, while separating branch metadata management from store data paths to provide atomic cross-store visibility during merges. Implemented across PostgreSQL, SQLite, DuckDB, Qdrant, S3-compatible object storage, and DBMS-backed filesystems (ChronosFS), Chronos accelerates branch-intensive MCTS-style workloads by up to 16.7x over PostgreSQL cloning on Btrfs and 6.0x over Doltgres."
+status: current
+---
+
+import Bibtex from '../../components/bibtex.js';
+
+## Chronos: Efficient Bolt-on Branching Across Data Stores for Stateful Agentic Applications
+
+[**Read the Paper (arXiv:2609.14889)**](https://arxiv.org/abs/2609.14889) | [**GitHub Repository**](https://github.com/mitdbg/chronos)
+
+### Motivation: Stateful Agents Need Polystore Branching
+
+Modern data-centric and agentic applications—such as tool-calling AI agents, automated software engineering workflows, reinforcement learning rollouts, and Monte Carlo Tree Search (MCTS) exploration—increasingly rely on speculative execution. An agent explores multiple candidate trajectories concurrently, evaluates their outcomes, rolls back failed attempts, and commits the winning path.
+
+Crucially, an agent's environment rarely lives inside a single database: state routinely spans heterogeneous data stores, including relational and analytical databases, vector stores for embeddings and memory, object storage, and filesystems. Existing approaches to data branching fall short in this polystore setting:
+
+- **Physical cloning** (e.g., filesystem snapshots via Btrfs or full database copies) incurs heavy creation, coordination, and storage overheads when agents fork frequently across many concurrent paths.
+- **Custom versioned storage engines** (e.g., Dolt/Doltgres or Neon) embed branching deeply into a single engine, making it difficult to coordinate consistent branches and atomic merges across multiple independent data stores.
+
+### Our Approach: Bolt-On Interval-Based Versioning
+
+We propose **Chronos**, a lightweight, bolt-on branching layer that adds unified, durable branching semantics—fork, isolate, query, diff, and atomically merge—to existing data stores without modifying their core engines.
+
+#### 1. Compact Interval-Based Versioning
+Chronos represents the branch hierarchy using half-open numeric intervals `[l, h)`. When a branch is forked, the child receives a sub-interval partitioned from its parent's range, naturally encoding branch ancestry without copying underlying data or traversing deep metadata graphs.
+
+Each record version is tagged with a visibility interval `[low, high)`. A branch evaluates reads against its active frontier `f`, rewriting branch-aware queries into simple range predicates (`low <= f < high` and not deleted) that underlying stores can push down directly to their native indexes. As a result, query cost stays low. When a branch modifies an inherited record, Chronos performs record-level copy-on-write by splitting intervals rather than duplicating entire datasets.
+
+#### 2. Decoupled Control Plane & Atomic Cross-Store Merges
+Chronos separates branch metadata management from each store's data path. A unified workspace context coordinates branching across multiple backends simultaneously, enabling **atomic cross-store visibility** when merging a winning branch back into its parent—preventing partial or inconsistent cross-store states.
+
+### Supported Backends & Ecosystem
+
+Chronos is implemented as a modular Python library with store shims across diverse storage systems:
+
+- **Relational & Analytical Databases:** PostgreSQL, SQLite, and DuckDB (alongside a dedicated native PostgreSQL integration for single-store deployments).
+- **Vector Stores:** Qdrant collections for versioned embeddings and agent memory.
+- **Filesystems & Object Storage:** **ChronosFS** (a DBMS-backed versioned filesystem with an optional Linux FUSE adapter for POSIX workspace access) and S3-compatible object storage.
+
+### Evaluation Highlights
+
+On branch-intensive, MCTS-style exploratory workloads (*BranchBench*), Chronos achieves up to **16.7× speedup** over PostgreSQL physical cloning on Btrfs and **6.0× speedup** over Doltgres, while maintaining practical query latency and guaranteeing atomic cross-store merges.
+
+### Publications
+
+[Xinjing Zhou, Jason Mohoney, Samuel Madden, Michael Stonebraker, and Lei Cao. Chronos: Efficient Bolt-on Branching Across Data Stores for Stateful Agentic Applications. arXiv:2609.14889, 2026.](https://arxiv.org/abs/2609.14889)
+
+<Bibtex withToggle={true}>{`@misc{chronos-zhou26,
+  title         = {Chronos: Efficient Bolt-on Branching Across Data Stores for Stateful Agentic Applications},
+  author        = {Zhou, Xinjing and Mohoney, Jason and Madden, Samuel and Stonebraker, Michael and Cao, Lei},
+  year          = {2026},
+  eprint        = {2609.14889},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.DB},
+  url           = {https://arxiv.org/abs/2609.14889},
+}`}</Bibtex>
+
+### Code
+
+- [mitdbg/chronos on GitHub](https://github.com/mitdbg/chronos)
+
+---
+
+### People
+
+Xinjing Zhou, Jason Mohoney, Samuel Madden, Michael Stonebraker, Lei Cao
